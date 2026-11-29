@@ -1,3 +1,5 @@
+import { IS_ARTIFACT, runtime } from './runtime'
+
 // Voix : synthèse (le personnage parle) et reconnaissance (le joueur parle).
 // S'appuie sur la Web Speech API du navigateur ; tout est optionnel et dégradé proprement.
 
@@ -26,6 +28,7 @@ export const speechSupport = {
     return typeof window !== 'undefined' && 'speechSynthesis' in window
   },
   get stt() {
+    if (IS_ARTIFACT) return runtime.dictation !== null
     return typeof window !== 'undefined' && recognitionCtor() !== null
   },
 }
@@ -81,6 +84,7 @@ export function listen(
   lang: string,
   handlers: { onPartial?: (t: string) => void; onFinal: (t: string, confidence: number) => void; onError?: (e: string) => void; onEnd?: () => void },
 ): ListenHandle | null {
+  if (IS_ARTIFACT) return listenDictation(lang, handlers)
   const Ctor = recognitionCtor()
   if (!Ctor) return null
   const rec = new Ctor()
@@ -112,6 +116,38 @@ export function listen(
     return null
   }
   return { stop: () => rec.stop() }
+}
+
+/** Dictée de claude.ai : à appeler directement depuis le clic (pas d'await avant start). */
+function listenDictation(
+  lang: string,
+  handlers: { onPartial?: (t: string) => void; onFinal: (t: string, confidence: number) => void; onError?: (e: string) => void; onEnd?: () => void },
+): ListenHandle | null {
+  const d = runtime.dictation
+  if (!d) return null
+  let finals = ''
+  let done = false
+  const offs: (() => void)[] = []
+  const finish = (reason?: string) => {
+    if (done) return
+    done = true
+    offs.forEach((off) => off())
+    const text = finals.trim()
+    if (text) handlers.onFinal(text, 1)
+    else if (reason && !['stopped', 'viewer_stopped', 'hidden'].includes(reason)) handlers.onError?.(reason === 'not_granted' ? 'not-allowed' : reason)
+    else handlers.onError?.('no-speech')
+    handlers.onEnd?.()
+  }
+  offs.push(d.onPartial(({ text }) => handlers.onPartial?.((finals + text).trim())))
+  offs.push(d.onFinal(({ text }) => {
+    finals += text
+    handlers.onPartial?.(finals.trim())
+  }))
+  offs.push(d.onState(({ state, reason }) => {
+    if (state === 'idle') finish(reason)
+  }))
+  d.start({ language: lang.slice(0, 2) }).catch((e: { code?: string }) => finish(e?.code ?? 'upstream_error'))
+  return { stop: () => void d.stop() }
 }
 
 // ---------------------------------------------------------------------------

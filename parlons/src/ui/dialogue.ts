@@ -1,5 +1,6 @@
 // Panneau de conversation : choix de situation, échange avec le personnage, aides.
 import { postChat } from '../api'
+import { IS_ARTIFACT } from '../runtime'
 import { HELP_POLICY, TARGET_LANGUAGES, type LearnerProfile } from '../content/languages'
 import { PERSONAS } from '../content/settings'
 import { freeSituationId, getSituation, isFreeSituation, situationsFor, type Situation } from '../content/situations'
@@ -514,7 +515,7 @@ export class DialogueUI {
 
   private appendSystem(text: string, setup = false) {
     const el = h('div', { class: 'msg system' }, text)
-    if (setup) el.append(h('div', { class: 'fine' }, 'Le monde reste explorable. Pour activer les conversations, voir le README (clé ANTHROPIC_API_KEY côté serveur).'))
+    if (setup && !IS_ARTIFACT) el.append(h('div', { class: 'fine' }, 'Le monde reste explorable. Pour activer les conversations, voir le README (clé ANTHROPIC_API_KEY côté serveur).'))
     this.log.append(el)
     this.scroll()
   }
