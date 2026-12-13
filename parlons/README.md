@@ -74,6 +74,19 @@ Choix notables :
 - **Objectifs mixtes** : ceux de conversation sont évalués par l'IA, ceux de déplacement
   (« va jusqu'à la pharmacie ») par le jeu.
 
+## Rendu visuel
+
+Le décor utilise des matériaux physiques (PBR) : ciel photographique qui sert aussi d'éclairage et de
+reflets, briques texturées, vraies fenêtres en relief avec vitres réfléchissantes, bitume et dalles
+de trottoir, ombres. Un seul personnage est un vrai modèle 3D (Monsieur Robert, au parc). **Les
+autres habitants et le joueur sont encore des silhouettes simples dessinées par le code** : aucun
+jeu de personnages réalistes libres de droits n'est accessible depuis l'environnement de
+développement utilisé jusqu'ici.
+
+**Licences** : les ressources externes sont des exemples tirés de Three.js. Elles servent à la démo
+et ne sont pas validées pour un produit vendu (le ciel exige l'accord écrit de son auteur pour un
+usage commercial). Voir `CREDITS.md`.
+
 ## Limites connues (à dire clairement)
 
 - **Coût et latence** : chaque réplique est un appel au modèle (1 à quelques secondes). Il faut une
@@ -83,6 +96,7 @@ Choix notables :
 - **Prononciation** : le score compare la phrase visée à ce que la reconnaissance a compris. C'est
   indicatif : la reconnaissance « corrige » parfois le joueur. Une vraie évaluation phonétique
   demandera un service dédié.
+- **Personnages** : un seul modèle réaliste sur 14 personnages. Obtenir des humains crédibles et variés demande un pack de personnages animés sous licence commerciale ou un moteur de jeu dédié.
 - **Pas d'intérieurs** : les habitants sont devant leur commerce.
 - **Progression** stockée dans le navigateur (pas de compte, pas de synchronisation).
 - **VR** non testée sur casque. Dans le casque, la saisie se fera à la voix ; la reconnaissance

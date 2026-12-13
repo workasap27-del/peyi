@@ -174,7 +174,8 @@ export class Hud {
         h('li', {}, h('strong', {}, 'Mini-carte : '), 'touche-la pour l’agrandir.'),
         h('li', {}, h('strong', {}, 'VR : '), 'si ton casque est détecté, un bouton « Enter VR » apparaît (expérimental).'),
       ),
-      h('p', { class: 'muted' }, `${NPCS.length} habitants à rencontrer dans le quartier.`)))
+      h('p', { class: 'muted' }, `${NPCS.length} habitants à rencontrer dans le quartier.`),
+      h('p', { class: 'fine' }, 'Démo : ciel © Emil Persson (Humus), herbe « Dark grass » (OpenGameArt, CC BY 3.0), briques et personnage tirés des exemples Three.js. Détails dans CREDITS.md.')))
   }
 
   dispose() {

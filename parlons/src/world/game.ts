@@ -5,10 +5,11 @@ import type { LearnerProfile } from '../content/languages'
 import { PERSONAS, SETTINGS, type LocalSetting } from '../content/settings'
 import { NPCS, PLACES, WORLD_HALF, type NpcPlacement, type NpcRole, type PlaceId, type Vec2 } from '../content/world'
 import type { Mood } from '../shared/protocol'
-import { createCharacter, createLabel, type Character } from './character'
+import type { WorldAssets } from './assets'
+import { createCharacter, createGltfCharacter, createLabel, type Character } from './character'
 import { dist, resolve, type Box } from './collision'
 import { Controls } from './controls'
-import { buildWorld } from './scene'
+import { buildWorld, FEET_Y } from './scene'
 import { VrPanel } from './vr'
 
 export interface NpcRuntime {
@@ -54,7 +55,7 @@ export class Game {
   private markerTex: { idle: THREE.Texture; quest: THREE.Texture }
   questNpcs = new Set<NpcRole>()
 
-  constructor(private container: HTMLElement, profile: LearnerProfile, private cb: GameCallbacks) {
+  constructor(private container: HTMLElement, profile: LearnerProfile, private cb: GameCallbacks, private assets: WorldAssets) {
     this.setting = SETTINGS[profile.targetLang]
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -65,8 +66,17 @@ export class Game {
     this.renderer.xr.enabled = true
     container.appendChild(this.renderer.domElement)
 
-    const world = buildWorld(this.setting)
+    const world = buildWorld(this.setting, assets)
     this.scene = world.scene
+    if (assets.sky) {
+      // Ciel photographique : sert de fond et d'éclairage ambiant (reflets dans les vitres, l'eau, les métaux).
+      const pmrem = new THREE.PMREMGenerator(this.renderer)
+      this.scene.environment = pmrem.fromCubemap(assets.sky).texture
+      this.scene.environmentIntensity = 0.9
+      this.scene.background = assets.sky
+      this.scene.backgroundBlurriness = 0.02
+      pmrem.dispose()
+    }
     this.colliders = world.colliders
     this.animated = world.animated
 
@@ -121,7 +131,7 @@ export class Game {
   }
 
   private spawnNpc(p: NpcPlacement) {
-    const char = createCharacter(p.look)
+    const char = p.role === 'retiree' && this.assets.gentleman ? createGltfCharacter(this.assets.gentleman, 1.76) : createCharacter(p.look)
     const persona = PERSONAS[p.role]
     const name = this.setting.names[p.role]
     const label = createLabel(name, persona.roleLabelFr)
@@ -132,7 +142,7 @@ export class Game {
     marker.position.y = 3.25 * p.look.height
     marker.renderOrder = 11
     char.root.add(marker)
-    char.root.position.set(p.pos.x, 0, p.pos.z)
+    char.root.position.set(p.pos.x, FEET_Y, p.pos.z)
     char.root.rotation.y = p.facing
     this.scene.add(char.root)
     this.npcs.push({ role: p.role, name, placement: p, char, label, marker, pos: { ...p.pos }, heading: p.facing, routeIdx: 1, talking: false })
@@ -213,7 +223,7 @@ export class Game {
       p.heading = lerpAngle(p.heading, Math.atan2(n.pos.x - p.pos.x, n.pos.z - p.pos.z), Math.min(1, dt * 6))
     }
     p.char.setWalking(speed)
-    p.char.root.position.set(p.pos.x, 0, p.pos.z)
+    p.char.root.position.set(p.pos.x, FEET_Y, p.pos.z)
     p.char.root.rotation.y = p.heading
     p.char.update(dt, this.clock.elapsedTime)
     this.rig.position.set(p.pos.x, 0, p.pos.z)
@@ -256,7 +266,7 @@ export class Game {
         n.heading = lerpAngle(n.heading, n.placement.facing, Math.min(1, dt * 1.5))
       }
       n.char.setWalking(speed)
-      n.char.root.position.set(n.pos.x, 0, n.pos.z)
+      n.char.root.position.set(n.pos.x, FEET_Y, n.pos.z)
       n.char.root.rotation.y = n.heading
       n.char.update(dt, t)
       const quest = this.questNpcs.has(n.role)

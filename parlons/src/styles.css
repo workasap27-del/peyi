@@ -171,3 +171,5 @@ button:disabled { opacity: 0.5; cursor: default; }
 .toast-success { border-color: var(--ok); color: #c8f7da; }
 .toast-warn { border-color: var(--warn); color: #ffe1c4; }
 .toast.out { opacity: 0; transform: translateY(-8px); }
+
+.stage.loading { display: grid; place-items: center; color: var(--muted); font-size: 18px; background: var(--bg); }

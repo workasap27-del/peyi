@@ -3,6 +3,7 @@ import { loadPrefs, loadProfile, loadProgress, resetPrefs, saveProfile } from '.
 import { showSetup } from './ui/setup'
 import { DialogueUI } from './ui/dialogue'
 import { Hud } from './ui/hud'
+import { loadAssets } from './world/assets'
 import { Game, type NpcRuntime } from './world/game'
 
 const app = document.getElementById('app')!
@@ -34,6 +35,12 @@ async function boot(forceSetup = false) {
     dialogue.open(npc)
   }
 
+  stage.textContent = 'Chargement du quartier…'
+  stage.className = 'stage loading'
+  const assets = await loadAssets()
+  stage.textContent = ''
+  stage.className = 'stage'
+
   const game = new Game(stage, profile, {
     onNearNpc: (npc) => {
       nearNpc = npc
@@ -41,7 +48,7 @@ async function boot(forceSetup = false) {
     },
     onTalk: (npc) => talk(npc),
     onPlaceEnter: (place) => dialogue?.placeEntered(place),
-  })
+  }, assets)
 
   dialogue = new DialogueUI(app, {
     profile,
