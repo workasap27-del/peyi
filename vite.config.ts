@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     globals: true,
+    // Le jeu « parlons/ » est un projet séparé avec ses propres tests.
+    exclude: ['**/node_modules/**', '**/dist/**', 'parlons/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
